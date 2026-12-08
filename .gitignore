@@ -1,0 +1,29 @@
+# Secrets, OAuth tokens & local config
+config/settings.json
+config/youtube_client_secret.json
+config/*secret*.json
+config/*token*.json
+.env
+
+# Local runtime data & media
+database/*.db
+database/*.db-wal
+database/*.db-shm
+media/
+media/incoming/*
+media/processing/*
+media/outbox/*
+models/
+logs/
+logs/*.log
+0607.mp4
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/

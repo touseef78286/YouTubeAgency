@@ -1,0 +1,88 @@
+{
+  "project_name": "YouTubeAgency",
+  "phase": 8,
+  "phase_name": "Analytics & Optimization",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000
+  },
+  "storage": {
+    "workspace_root": ".",
+    "database_path": "database/agency.db",
+    "log_file": "logs/agency.log",
+    "media_incoming": "media/incoming",
+    "media_processing": "media/processing",
+    "media_exports": "media/exports",
+    "media_thumbnails": "media/thumbnails",
+    "media_outbox": "media/outbox",
+    "models_whisper": "models/whisper",
+    "min_free_disk_gb": 5.0
+  },
+  "processing": {
+    "max_concurrent_tasks": 1,
+    "max_shorts_per_task": 10,
+    "default_shorts_per_task": 3,
+    "supported_video_extensions": [".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"],
+    "ffprobe_timeout_seconds": 15,
+    "ffmpeg_audio_timeout_seconds": 120,
+    "url_timeout_seconds": 5,
+    "analysis_min_clip_seconds": 15,
+    "analysis_max_clip_seconds": 58,
+    "analysis_target_clip_seconds": 35
+  },
+  "ai": {
+    "ollama_base_url": "http://127.0.0.1:11434",
+    "ollama_model": "qwen2.5-coder:3b",
+    "ollama_timeout_seconds": 90,
+    "ollama_keep_alive": "2m",
+    "ollama_temperature": 0.2,
+    "whisper_model": "base",
+    "whisper_models_allowed": ["tiny", "base", "small"],
+    "whisper_fp16": false,
+    "status": "Whisper (Phase 3) & Ollama qwen2.5-coder:3b (Phase 5) Active"
+  },
+  "ffmpeg": {
+    "ffmpeg_bin": "ffmpeg",
+    "ffprobe_bin": "ffprobe",
+    "export_width": 1080,
+    "export_height": 1920,
+    "video_preset": "veryfast",
+    "video_crf": 23,
+    "audio_bitrate": "128k",
+    "ffmpeg_render_timeout_seconds": 300,
+    "status": "FFprobe & FFmpeg 9:16 Clipping Active (Phase 4)"
+  },
+  "youtube": {
+    "client_secret_path": "config/youtube_client_secret.json",
+    "token_path": "config/youtube_token.json",
+    "oauth_configured": false,
+    "require_owner_approval": true,
+    "default_privacy_status": "private",
+    "scopes": [
+      "https://www.googleapis.com/auth/youtube.upload",
+      "https://www.googleapis.com/auth/youtube.readonly"
+    ],
+    "status": "YouTube Data API v3 OAuth & Approved Publishing Active (Phase 6)"
+  },
+  "email": {
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587,
+    "smtp_user": "your-email@example.com",
+    "smtp_pass": "",
+    "approval_email_to": "your-email@example.com",
+    "public_base_url": "http://127.0.0.1:8000"
+  },
+  "niches": [
+    "Gaming highlights",
+    "Streamer highlights",
+    "Funny gaming moments",
+    "Podcasts",
+    "Interviews",
+    "Educational content",
+    "Entertainment",
+    "Commentary",
+    "Interesting discussions",
+    "Technology content",
+    "General informative clips"
+  ]
+}

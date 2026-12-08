@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTubeAgency — Local Studio Control</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">YA</div>
+        <div>
+          <div class="brand-title">YouTubeAgency</div>
+          <div class="brand-sub">Phase 8 · Analytics &amp; Optimization</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="new-task">New Automation</button>
+        <button class="nav-item" data-view="tasks">Task Manager</button>
+        <button class="nav-item" data-view="discovery">Content Discovery</button>
+        <button class="nav-item" data-view="media">Media Library</button>
+        <button class="nav-item" data-view="publishing">Publishing Center</button>
+        <button class="nav-item" data-view="analytics">Analytics</button>
+        <button class="nav-item" data-view="logs">Activity Logs</button>
+        <button class="nav-item" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="dot" id="health-dot"></span>
+          <span id="health-label">Checking backend...</span>
+        </div>
+        <div class="meta-line" id="disk-summary">Disk: checking...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Overview</h1>
+          <p class="subtitle" id="view-subtitle">Live database metrics, storage health, and recent activity</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="sync-state-btn" type="button">Sync State</button>
+          <button class="btn btn-secondary" id="refresh-btn" type="button">Refresh</button>
+          <button class="btn btn-primary" id="quick-new-btn" type="button">+ New Task</button>
+        </div>
+      </header>
+
+      <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="stats-grid" id="overview-stats">
+          <div class="stat-card"><span class="stat-label">Total Tasks</span><strong class="stat-value" id="stat-total">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Queued</span><strong class="stat-value accent-info" id="stat-queued">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Paused</span><strong class="stat-value accent-warn" id="stat-paused">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Processing</span><strong class="stat-value" id="stat-processing">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Completed</span><strong class="stat-value accent-ok" id="stat-completed">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Failed</span><strong class="stat-value accent-err" id="stat-failed">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Cancelled</span><strong class="stat-value" id="stat-cancelled">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Published <small>(Phase 6)</small></span><strong class="stat-value" id="stat-published">0</strong></div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Recent Tasks</h2>
+              <button class="link-btn" data-jump="tasks" type="button">View all</button>
+            </div>
+            <div id="overview-recent-tasks" class="compact-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Recent Activity</h2>
+              <button class="link-btn" data-jump="logs" type="button">View logs</button>
+            </div>
+            <div id="overview-recent-logs" class="compact-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW AUTOMATION -->
+      <section id="view-new-task" class="view">
+        <div class="panel form-panel">
+          <div class="notice-banner">
+            <strong>Phase 5 Scope:</strong> Tasks support local FFprobe validation (Phase 2), Whisper transcription (Phase 3), FFmpeg 9:16 clipping (Phase 4), and local Ollama (<code>qwen2.5-coder:3b</code>) moment re-ranking &amp; Shorts metadata generation (Phase 5). YouTube OAuth &amp; publishing (Phase 6) remain planned.
+          </div>
+
+          <form id="create-task-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="source-type">Source Type</label>
+                <select id="source-type" name="source_type" required>
+                  <option value="local_file">Local Video File</option>
+                  <option value="url">Video URL</option>
+                  <option value="discovery">Content Discovery (Phase 7 Planned)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="niche">Target Niche</label>
+                <select id="niche" name="niche" required></select>
+              </div>
+
+              <div class="field full">
+                <label for="source-input" id="source-input-label">Local Video Path</label>
+                <input
+                  id="source-input"
+                  name="source_input"
+                  type="text"
+                  placeholder="e.g. T:\YouTubeAgency\0607.mp4"
+                  required
+                />
+                <small class="field-help" id="source-input-help">
+                  Enter the local path to an authorized video file. Original files are never modified.
+                </small>
+              </div>
+
+              <div class="field full">
+                <label for="instruction">Instruction</label>
+                <textarea
+                  id="instruction"
+                  name="instruction"
+                  rows="3"
+                  placeholder="e.g. Analyze this video and prepare the best three Shorts with captions."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="task-title">Task Title <span class="optional">(optional)</span></label>
+                <input
+                  id="task-title"
+                  name="title"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Auto-generated from instruction if blank"
+                />
+              </div>
+
+              <div class="field">
+                <label for="requested-shorts">Requested Shorts (1–10)</label>
+                <input
+                  id="requested-shorts"
+                  name="requested_shorts"
+                  type="number"
+                  min="1"
+                  max="10"
+                  value="3"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="task-auth-status">Source Authorization Status</label>
+                <select id="task-auth-status" name="authorization_status">
+                  <option value="unverified">Unverified</option>
+                  <option value="pending">Pending Review</option>
+                  <option value="authorized">Authorized (requires note)</option>
+                  <option value="rejected">Rejected (requires note)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="task-license-note">License / Permission Note</label>
+                <input
+                  id="task-license-note"
+                  name="license_or_permission_note"
+                  type="text"
+                  maxlength="1000"
+                  placeholder="e.g. Owner-recorded video, CC-BY 4.0, or written permission"
+                />
+              </div>
+
+              <div class="field full">
+                <label for="task-schedule-at">Upload Schedule / Time <span class="optional">(optional — leave blank for immediate when approved)</span></label>
+                <input id="task-schedule-at" name="scheduled_publish_at" type="datetime-local" />
+              </div>
+
+              <div class="field full checkbox-stack">
+                <label class="checkbox-row">
+                  <input id="task-validate-now" type="checkbox" checked />
+                  <span>Validate &amp; inspect source immediately (FFprobe for local files / HTTP check for URLs)</span>
+                </label>
+                <label class="checkbox-row" id="task-copy-row">
+                  <input id="task-copy-incoming" type="checkbox" />
+                  <span>Copy local file safely into <code>media\incoming\</code> (original stays untouched)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="task-autopilot" type="checkbox" />
+                  <span><strong>Auto-Run Full Pipeline</strong> (Download &rarr; Hook Clip &rarr; Captions &rarr; YT Title/Description)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="submit-task-btn">Create Task</button>
+              <button class="btn btn-secondary" type="reset">Clear</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TASK MANAGER -->
+      <section id="view-tasks" class="view">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="filter-group">
+              <label for="task-status-filter">Status:</label>
+              <select id="task-status-filter">
+                <option value="all">All</option>
+                <option value="queued">Queued</option>
+                <option value="paused">Paused</option>
+                <option value="processing">Processing</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <span class="count-pill" id="tasks-count-label">0 tasks</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Niche</th>
+                  <th>Source</th>
+                  <th>Shorts</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY LOGS -->
+      <section id="view-logs" class="view">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="filter-group">
+              <label for="log-level-filter">Level:</label>
+              <select id="log-level-filter">
+                <option value="ALL">All Levels</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+            <span class="count-pill" id="logs-count-label">0 entries</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Time (UTC)</th>
+                  <th>Level</th>
+                  <th>Component</th>
+                  <th>Task</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="logs-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="two-col" style="margin-bottom: 16px;">
+          <div class="panel">
+            <h2>Active Local Configuration</h2>
+            <dl class="kv-list" id="settings-kv"></dl>
+          </div>
+          <div class="panel">
+            <h2>Development Roadmap Status</h2>
+            <div id="phases-list" class="phases-list"></div>
+          </div>
+        </div>
+        <div class="panel form-panel">
+          <div class="panel-header">
+            <h2>Email Approval Settings (Gmail SMTP)</h2>
+            <button class="btn btn-sm" id="email-test-btn" type="button">Send Test Approval Email</button>
+          </div>
+          <form id="email-settings-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="email-to">Approval Email To</label>
+                <input id="email-to" type="email" required />
+              </div>
+              <div class="field">
+                <label for="email-smtp-user">SMTP User (Gmail)</label>
+                <input id="email-smtp-user" type="email" />
+              </div>
+              <div class="field">
+                <label for="email-smtp-pass">Gmail App Password <span class="optional" id="email-pass-status">(not set)</span></label>
+                <input id="email-smtp-pass" type="password" placeholder="Leave blank to keep existing" />
+              </div>
+              <div class="field">
+                <label for="email-base-url">Public Base URL</label>
+                <input id="email-base-url" type="text" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Email Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MEDIA LIBRARY (PHASE 2) -->
+      <section id="view-media" class="view">
+        <div class="panel form-panel" style="margin-bottom: 16px;">
+          <h2>Source Validation &amp; FFprobe Inspector <span class="badge badge-implemented">Phase 2</span></h2>
+          <p class="muted" style="margin-top: 0;">
+            Inspect local video files with FFprobe or check URL reachability without modifying original files or assuming reuse permissions.
+          </p>
+          <form id="validate-source-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="inspect-source-type">Source Type</label>
+                <select id="inspect-source-type">
+                  <option value="local_file">Local Video File</option>
+                  <option value="url">Video URL</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inspect-auth-status">Authorization Status</label>
+                <select id="inspect-auth-status">
+                  <option value="unverified">Unverified</option>
+                  <option value="pending">Pending Review</option>
+                  <option value="authorized">Authorized (requires note)</option>
+                  <option value="rejected">Rejected (requires note)</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="inspect-source-value" id="inspect-source-label">Local File Path</label>
+                <input id="inspect-source-value" type="text" placeholder="T:\YouTubeAgency\0607.mp4" required />
+              </div>
+              <div class="field full">
+                <label for="inspect-license-note">License / Permission Note</label>
+                <input id="inspect-license-note" type="text" maxlength="1000" placeholder="Required if marking Authorized or Rejected" />
+              </div>
+              <div class="field full checkbox-stack">
+                <label class="checkbox-row" id="inspect-copy-row">
+                  <input id="inspect-copy-incoming" type="checkbox" />
+                  <span>Safely copy into <code>media\incoming\</code> (checks free disk space; original file stays intact)</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="inspect-submit-btn">Inspect &amp; Record Source</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-bottom: 16px;">
+          <div class="toolbar">
+            <div class="filter-group">
+              <label for="source-val-filter">Validation:</label>
+              <select id="source-val-filter">
+                <option value="all">All</option>
+                <option value="valid">Valid</option>
+                <option value="invalid">Invalid</option>
+                <option value="unreachable">Unreachable</option>
+                <option value="rejected">Rejected</option>
+                <option value="pending">Pending</option>
+              </select>
+              <label for="source-auth-filter">Authorization:</label>
+              <select id="source-auth-filter">
+                <option value="all">All</option>
+                <option value="authorized">Authorized</option>
+                <option value="unverified">Unverified</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <span class="count-pill" id="sources-count-label">0 sources</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Task</th>
+                  <th>Type</th>
+                  <th>Source Value</th>
+                  <th>Validation</th>
+                  <th>Authorization</th>
+                  <th>Media Metadata</th>
+                  <th>Verified</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sources-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h2>Incoming Media Files (<code>media\incoming\</code>)</h2>
+            <div id="incoming-files-list" class="compact-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Exported Shorts (<code>media\exports\</code>) <span class="badge badge-implemented">Phase 4</span></h2>
+              <span class="count-pill" id="exports-count-label">0 clips</span>
+            </div>
+            <div id="exported-clips-list" class="clips-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTENT DISCOVERY (PHASE 7) -->
+      <section id="view-discovery" class="view">
+        <div class="panel form-panel" style="margin-bottom: 16px;">
+          <h2>Permitted Content Discovery <span class="badge badge-implemented">Phase 7</span></h2>
+          <p class="muted" style="margin-top: 0;">
+            Searches only explicitly licensed/permitted sources: YouTube Creative Commons (<code>creativeCommon</code>), Internet Archive open-license movies, and your Approved Creators allowlist.
+          </p>
+          <form id="discovery-search-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="disc-query">Search Query</label>
+                <input id="disc-query" type="text" placeholder="e.g. python tutorial, retro gaming" required />
+              </div>
+              <div class="field">
+                <label for="disc-niche">Target Niche</label>
+                <select id="disc-niche"></select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="disc-search-btn">Search Permitted Sources</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-bottom: 16px;">
+          <div class="panel-header">
+            <h2>Discovery Candidates</h2>
+            <span class="count-pill" id="disc-results-count">0 candidates</span>
+          </div>
+          <div id="disc-results-list" class="compact-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Approved Creators Allowlist</h2>
+          </div>
+          <form id="creator-add-form" style="margin-bottom: 14px;">
+            <div class="form-grid">
+              <div class="field">
+                <label for="creator-platform">Platform</label>
+                <input id="creator-platform" type="text" placeholder="YouTube / Twitch / Website" required />
+              </div>
+              <div class="field">
+                <label for="creator-name">Creator / Channel Name</label>
+                <input id="creator-name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="creator-url">Channel URL or ID</label>
+                <input id="creator-url" type="text" required />
+              </div>
+              <div class="field">
+                <label for="creator-perm-type">Permission Type</label>
+                <input id="creator-perm-type" type="text" placeholder="Written Permission / CC-BY / Owned" required />
+              </div>
+              <div class="field full">
+                <label for="creator-perm-note">Permission Note</label>
+                <input id="creator-perm-note" type="text" placeholder="Documented email/platform permission details" required />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-secondary" type="submit">Add Approved Creator</button>
+            </div>
+          </form>
+          <div id="creators-list" class="compact-list"></div>
+        </div>
+      </section>
+
+      <!-- PUBLISHING CENTER (PHASE 6) -->
+      <section id="view-publishing" class="view">
+        <div class="panel" style="margin-bottom: 16px;">
+          <div class="panel-header">
+            <h2>YouTube Channel Connection <span class="badge badge-implemented">Phase 6</span></h2>
+            <div class="action-row">
+              <button class="btn btn-sm btn-primary" id="yt-connect-btn" type="button">Connect YouTube (OAuth)</button>
+              <button class="btn btn-sm btn-danger" id="yt-disconnect-btn" type="button">Disconnect</button>
+            </div>
+          </div>
+          <dl class="kv-list" id="yt-status-kv"></dl>
+        </div>
+
+        <div class="panel" style="margin-bottom: 16px;">
+          <div class="panel-header">
+            <h2>Approval Queue &amp; Publishing</h2>
+            <div class="action-row" style="align-items:center;">
+              <button class="btn btn-sm" id="pub-run-scheduler-btn" type="button">Run Scheduler</button>
+              <span class="count-pill" id="pub-queue-count">0 clips</span>
+            </div>
+          </div>
+          <div id="pub-queue-list" class="clips-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Upload History</h2>
+            <span class="count-pill" id="pub-history-count">0 uploaded</span>
+          </div>
+          <div id="pub-history-list" class="compact-list"></div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS (PHASE 8) -->
+      <section id="view-analytics" class="view">
+        <div class="panel" style="margin-bottom: 16px;">
+          <div class="panel-header">
+            <h2>Performance Overview <span class="badge badge-implemented">Phase 8</span></h2>
+            <div class="action-row">
+              <button class="btn btn-sm btn-primary" id="analytics-sync-btn" type="button">Sync YouTube Stats</button>
+              <button class="btn btn-sm" id="analytics-opt-btn" type="button">Refresh Insights</button>
+            </div>
+          </div>
+          <div class="stats-grid" id="analytics-stats-grid" style="margin-bottom: 0;"></div>
+        </div>
+
+        <div class="two-col" style="margin-bottom: 16px;">
+          <div class="panel">
+            <h2>Performance by Niche</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Niche</th><th>Tasks</th><th>Clips</th><th>Published</th><th>Views</th><th>Likes</th></tr>
+                </thead>
+                <tbody id="analytics-niche-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Performance by Duration</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Bucket</th><th>Clips</th><th>Views</th><th>Likes</th></tr>
+                </thead>
+                <tbody id="analytics-duration-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Optimization Recommendations</h2>
+          <div id="analytics-recs-list" class="compact-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TASK DETAIL MODAL -->
+  <div id="task-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Task Details</h2>
+        <button class="btn btn-secondary btn-sm" id="modal-close-btn" type="button">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- AUTHORIZATION MODAL -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Update Source Authorization</h2>
+        <button class="btn btn-secondary btn-sm" id="auth-modal-close-btn" type="button">Close</button>
+      </div>
+      <form id="auth-update-form" class="modal-body">
+        <input type="hidden" id="auth-source-id" />
+        <div class="field">
+          <label for="auth-modal-status">Authorization Status</label>
+          <select id="auth-modal-status" required>
+            <option value="authorized">Authorized</option>
+            <option value="rejected">Rejected</option>
+            <option value="pending">Pending Review</option>
+            <option value="unverified">Unverified</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="auth-modal-note">License / Permission Note</label>
+          <textarea id="auth-modal-note" rows="3" maxlength="1000" placeholder="Required when marking Authorized or Rejected"></textarea>
+        </div>
+        <div class="form-actions" style="margin-top: 0;">
+          <button class="btn btn-primary" type="submit">Save Authorization</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- METADATA MODAL -->
+  <div id="metadata-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="meta-modal-title">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-header">
+        <h2 id="meta-modal-title">Clip Metadata (Phase 5)</h2>
+        <button class="btn btn-secondary btn-sm" id="meta-modal-close-btn" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="panel-header" style="margin-bottom: 4px;">
+          <span class="muted" id="meta-status-label">Not generated yet</span>
+          <button class="btn btn-sm btn-primary" id="meta-generate-btn" type="button">Generate with Ollama</button>
+        </div>
+        <form id="meta-edit-form" style="display: flex; flex-direction: column; gap: 10px;">
+          <input type="hidden" id="meta-clip-id" />
+          <div class="field">
+            <label for="meta-title">Title (max 100 chars)</label>
+            <input id="meta-title" type="text" maxlength="100" required />
+          </div>
+          <div class="field">
+            <label for="meta-description">Description</label>
+            <textarea id="meta-description" rows="3" maxlength="5000" required></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="meta-hashtags">Hashtags (comma or space separated)</label>
+              <input id="meta-hashtags" type="text" placeholder="#Shorts, #Tech" />
+            </div>
+            <div class="field">
+              <label for="meta-category">Suggested Category</label>
+              <select id="meta-category">
+                <option value="Gaming">Gaming</option>
+                <option value="Science & Technology">Science &amp; Technology</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="People & Blogs">People &amp; Blogs</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Howto & Style">Howto &amp; Style</option>
+                <option value="News & Politics">News &amp; Politics</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="meta-keywords">Keywords (comma separated)</label>
+            <input id="meta-keywords" type="text" placeholder="keyword 1, keyword 2" />
+          </div>
+          <div class="field">
+            <label for="meta-pinned">Pinned Comment Draft</label>
+            <textarea id="meta-pinned" rows="2" maxlength="500"></textarea>
+          </div>
+          <div class="form-actions" style="margin-top: 4px;">
+            <button class="btn btn-primary" type="submit" id="meta-save-btn">Save Owner Edits</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# YouTubeAgency core server & pipeline use Python 3.11+ standard library only.
+# Optional CLI tools (can be installed via pip or system package managers):
+# yt-dlp
+# openai-whisper
