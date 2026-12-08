@@ -1,3 +1,7 @@
+<img width="1348" height="627" alt="image" src="https://github.com/user-attachments/assets/b1b47873-f175-466a-bca8-39ec655808a3" />
+
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/b1a183e8-d94c-404b-b0f9-d56e26b8c141" />
+
 # YouTubeAgency
 
 Private, single-owner, local-first YouTube Shorts automation platform running on Python 3.11+ and SQLite at zero recurring cost.
